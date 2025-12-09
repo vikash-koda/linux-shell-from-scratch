@@ -16,22 +16,24 @@ public class Main {
                 // Split into command + the rest (arguments)
                 String[] parts = input.split(" ", 2);
                 String command = parts[0];
-                String argument = parts[1];
-
+                String argument = (parts.length > 1) ? parts[1] : null;
                 switch (command) {
                     case "exit" -> System.exit(0);
 
                     case "echo" -> {
-                        if (parts.length > 1) {
+                        if (argument!=null) {
                             // Print whatever comes after "echo "
-                            System.out.println(parts[1]);
+                            System.out.println(argument);
                         } else {
                             // "echo" with no args → print empty line
                             System.out.println();
                         }
                     }
                     case "type" -> {
-                        if(argument.equals("echo")||argument.equals("type")||argument.equals("exit")){
+                        if(argument==null){
+                            System.out.println("type: missing operand");
+                        }
+                        else if(argument.equals("echo")||argument.equals("type")||argument.equals("exit")){
                             System.out.println(argument+" is a shell builtin");
                         }else{
                             System.out.println(argument+": not found");
