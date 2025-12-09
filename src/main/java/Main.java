@@ -16,6 +16,7 @@ public class Main {
                 // Split into command + the rest (arguments)
                 String[] parts = input.split(" ", 2);
                 String command = parts[0];
+                String argument = parts[1];
 
                 switch (command) {
                     case "exit" -> System.exit(0);
@@ -27,6 +28,13 @@ public class Main {
                         } else {
                             // "echo" with no args → print empty line
                             System.out.println();
+                        }
+                    }
+                    case "type" -> {
+                        if(argument.equals("echo")||argument.equals("type")||argument.equals("exit")){
+                            System.out.println(argument+" is a shell builtin");
+                        }else{
+                            System.out.println(argument+": not found");
                         }
                     }
 
