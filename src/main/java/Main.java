@@ -1,6 +1,37 @@
+import java.io.File;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.sql.Struct;
 import java.util.Scanner;
+import java.util.Stack;
 
 public class Main {
+    private static final String[] BUILTINS  = {"echo","type","exit"};
+    private static boolean isBuiltin(String command){
+        for(String built:BUILTINS){
+            if(built.equals(command)){
+                return true;
+            }
+        }
+        return false;
+    }
+    private static String findExecutableInPath(String command){
+        String pathEnv = System.getenv("PATH");
+        if(pathEnv == null || pathEnv.isEmpty()){
+            return null;
+        }
+        String[] dirs = pathEnv.split(File.pathSeparator);
+        for (String dir:dirs){
+            if(dir.isEmpty()){
+                dir = ".";
+            }
+            File file = new File(dir,command);
+            if(file.exists() && file.isFile() && file.canExecute()){
+                return file.getPath();
+            }
+        }
+        return null;
+    }
     public static void main(String[] args) throws Exception {
         try (Scanner scanner = new Scanner(System.in)) {
             System.out.print("$ ");
@@ -33,10 +64,16 @@ public class Main {
                         if(argument==null){
                             System.out.println("type: missing operand");
                         }
-                        else if(argument.equals("echo")||argument.equals("type")||argument.equals("exit")){
+                        else if(isBuiltin(argument)){
                             System.out.println(argument+" is a shell builtin");
-                        }else{
-                            System.out.println(argument+": not found");
+                        }
+                        else{
+                            String fullPath = findExecutableInPath(argument);
+                            if (fullPath!=null){
+                                System.out.println(argument+" is "+fullPath);
+                            }else {
+                                System.out.println(argument+": not found");
+                            }
                         }
                     }
 
